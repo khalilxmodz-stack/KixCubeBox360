@@ -74,6 +74,8 @@ extern const volatile u64 *g_gxCpuFrames;
 struct XbGxStats
 {
     u32 draws, drawCalls, vertices, shaderCompiles, shaderFails, textureUploads, efbCopies, xfbCopies, presents;
+    u32 textureCacheHits, textureCacheMisses, textureCacheFastHits;
+    u32 textureCacheRefreshes, textureCacheUpdates, textureCacheEvictions, textureCacheEntries;
     u32 efbCopyHits;
     u32 efbCopyParts;
     u32 efbCopyDepth;
