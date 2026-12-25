@@ -4,7 +4,7 @@
      Dashboards (Aurora, the stock dashboard) read the title name (X_STRINGID_TITLENAME) and the
      title image (X_IMAGEID_GAME, 64x64 PNG, made by tools/gen_title_art.py) from it. -->
 <XboxLiveSubmissionProject Version="2.0.60117.01" xmlns="http://www.xboxlive.com/xlast">
-  <GameConfigProject name="HarissaCube" titleName="HarissaCube" projectVersion="0.1.0000.0" schemaVersion="1.08.0000.0" classification="BaseGame" titleId="0x43584231" multiplayer="false" titleType="1" arn="0x0">
+  <GameConfigProject name="KixCube360" titleName="KixCube360" projectVersion="0.1.0000.0" schemaVersion="1.08.0000.0" classification="BaseGame" titleId="0x43584231" multiplayer="false" titleType="1" arn="0x0">
     <ProductInformation>
       <Platform name="Xbox 360" id="2" />
     </ProductInformation>
@@ -12,7 +12,7 @@
     <LocalizedStrings defaultLocale="en-US" nextId="2">
       <SupportedLocale locale="en-US" />
       <LocalizedString id="32768" friendlyName="X_STRINGID_TITLENAME">
-        <Translation locale="en-US">HarissaCube</Translation>
+        <Translation locale="en-US">KixCube360</Translation>
       </LocalizedString>
       <LocalizedString id="1" friendlyName="STR_PLAYING">
         <Translation locale="en-US">Playing</Translation>
