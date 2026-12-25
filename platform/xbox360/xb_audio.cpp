@@ -351,7 +351,6 @@ int xb_audio_queued_ms(void)
     }
     pending = pending_frames(&queued);
     LeaveCriticalSection(&s_voiceLock);
-    if (!s_playing) return 0;
     {
         u32 rd = s_ringRd, count = (u32)(s_ringWr - rd), i;
         if (count > RING_SLOTS) count = RING_SLOTS;
@@ -362,6 +361,7 @@ int xb_audio_queued_ms(void)
             pending += sl->len / 4;
         }
     }
+    if (!s_playing && !pending) return 0;
     return (int)((u64)pending * 1000 / s_rate);
 }
 
