@@ -2,6 +2,16 @@
 
 **BY KHALIL XMODZ™**
 
+## Development discontinued
+
+KixCube360 development has been discontinued because the required development resources are not available. In particular, building and testing for Xbox 360 requires access to a suitable Windows environment and a properly licensed Xbox 360 XDK toolchain, which are currently unavailable to the maintainer.
+
+There are no further development or release plans at this time. The repository remains available as-is for anyone interested in studying the source or continuing the project, subject to the GPL-2.0 license and the original project's credits.
+
+## توقف التطوير
+
+تم إيقاف تطوير KixCube360 بسبب عدم توفر الإمكانيات والموارد اللازمة لمواصلة العمل، وخاصة بيئة Windows وأدوات Xbox 360 XDK المطلوبة للبناء والاختبار. سيبقى المستودع متاحاً كما هو، ويمكن لمن تتوفر لديه الإمكانيات مواصلة المشروع مع احترام رخصة GPL-2.0 وحقوق أصحاب المشروع الأصلي.
+
 A GameCube and Wii emulator for the Xbox 360 (RGH / JTAG consoles).
 
 KixCube360 is in **early development** (this is a beta); its builds are shared to get
