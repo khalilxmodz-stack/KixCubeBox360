@@ -5738,9 +5738,9 @@ static int RunGame(IDirect3DDevice9 *dev, const char *path, const char *title, c
                 res[sizeof(res) - 1] = 0;
                 if (s_dbg.haveXenos)
                     _snprintf(gxInfo, sizeof(gxInfo) - 1,
-                              "\nXenos %u draws / %u DC\nTex %u hit / %u miss (%u fast, %u upd)\nSubmit %.0f%% Bind %.0f%% Present wait %.0f%%",
+                              "\nXenos %u draws / %u DC\nTex %u hit / %u miss (%u fast, %u upd)\nSubmit %.0f%% Bind %.0f%% Decode %.0f%%\nPresent wait %.0f%%",
                               s_dbg.draws, s_dbg.drawCalls, s_dbg.textureHits, s_dbg.textureMisses, s_dbg.textureFastHits,
-                              s_dbg.textureUpdates, s_dbg.drawSubmit, s_dbg.textureBind, s_dbg.swap);
+                              s_dbg.textureUpdates, s_dbg.drawSubmit, s_dbg.textureBind, s_dbg.textureDecode, s_dbg.swap);
                 gxInfo[sizeof(gxInfo) - 1] = 0;
             }
             _snprintf(s_fpsText, sizeof(s_fpsText), "%d FPS\n%s\nCPU %d%%\nRAM %d MB%s%s", gameFps > 0 ? (int)(gameFps + 0.5) : 0, sp,
