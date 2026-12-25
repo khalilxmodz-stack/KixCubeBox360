@@ -35,6 +35,7 @@ extern volatile u32 g_xbViW, g_xbViH;
 extern int g_gxNoCall;
 extern int g_gxDrawMode;
 extern int g_gxTexQuick;
+extern int g_gxTexCacheFast;
 extern int g_gxDebug;
 extern int g_gxLogFrame;
 extern int g_gxShaderAsync;
