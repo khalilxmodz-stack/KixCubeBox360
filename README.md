@@ -1,32 +1,34 @@
-# HarissaCube
+# KixCube360
+
+**BY KHALIL XMODZ™**
 
 A GameCube and Wii emulator for the Xbox 360 (RGH / JTAG consoles).
 
-HarissaCube is in **early development** (this is a beta); its builds are shared to get
+KixCube360 is in **early development** (this is a beta); its builds are shared to get
 feedback from the community. Many GameCube games run at full speed, some are slow or have
 graphical glitches, and Wii support is newer: a few games run well, others are slow or do
 not start yet. Your reports are what will decide what gets fixed first.
 
 ## Download
 
-Get the latest build from the [Releases](https://github.com/kernel64/HarissaCube/releases) page: the zip holds the
-`HarissaCube` folder to copy to the console and this documentation.
+Get the latest build from the [Releases](https://github.com/khalilxmodz-stack/KixCubeBox360/releases) page: the zip holds the
+`KixCube360` folder to copy to the console and this documentation.
 
 ## What you need
 
 - An Xbox 360 that runs unsigned code (RGH or JTAG) with a homebrew launcher
   (Aurora, FreeStyle Dash, XeXMenu...).
 - Your own GameCube and Wii games, dumped from your discs.
-- No GameCube BIOS (IPL) and no Wii system files are needed: HarissaCube starts games by itself
+- No GameCube BIOS (IPL) and no Wii system files are needed: KixCube360 starts games by itself
   and brings free replacement fonts.
 
 ## Installation
 
-1. Extract the zip. You get a `HarissaCube` folder with `default.xex`, a `data` folder (the fonts
+1. Extract the zip. You get a `KixCube360` folder with `default.xex`, a `data` folder (the fonts
    games need) and an empty `games` folder.
-2. Copy the whole `HarissaCube` folder to the console, for example to
-   `Hdd:\Emulators\HarissaCube` (with FTP or a USB stick).
-3. Put your games in `HarissaCube\games`.
+2. Copy the whole `KixCube360` folder to the console, for example to
+   `Hdd:\Emulators\KixCube360` (with FTP or a USB stick).
+3. Put your games in `KixCube360\games`.
 4. Launch `default.xex` from your launcher (in Aurora: add the folder to the
    Homebrew paths, or browse to it with the file manager).
 
@@ -48,7 +50,7 @@ All formats work for GameCube and Wii games: no need to convert your games.
 
 The Xbox 360's hard disk (FAT-X) does not take files over 4 GB, nor names over 42 characters or
 with commas. For a bigger image (a Wii disc in `.iso`), split it: the first part in `Name.iso`,
-the rest in `Name.iso.1` next to it (`Name.rvz` + `Name.rvz.1` for an RVZ); HarissaCube reads them
+the rest in `Name.iso.1` next to it (`Name.rvz` + `Name.rvz.1` for an RVZ); KixCube360 reads them
 as one file. A `.zip` holding a bigger image is split this way by itself when unzipped.
 
 ## Controls
@@ -124,10 +126,10 @@ all games** fetches everything at once.
 ## Updates
 
 When a newer release is out on GitHub, the game list says so. Download it from the
-[Releases](https://github.com/kernel64/HarissaCube/releases) page and replace `default.xex` (and
+[Releases](https://github.com/khalilxmodz-stack/KixCubeBox360/releases) page and replace `default.xex` (and
 `data`): your saves, memory card, settings and games are kept.
 
-## Files HarissaCube creates
+## Files KixCube360 creates
 
 | Folder / file | Contents |
 |---|---|
@@ -156,7 +158,7 @@ When a newer release is out on GitHub, the game list says so. Download it from t
 
 ## Reporting problems
 
-Please open an issue on <https://github.com/kernel64/HarissaCube/issues> with:
+Please open an issue on <https://github.com/khalilxmodz-stack/KixCubeBox360/issues> with:
 
 - the game, its region and its format (`.rvz`, `.iso`...);
 - what happens and where (a photo or a video helps a lot);
@@ -167,15 +169,15 @@ A save state (BACK + RB) made just before the problem is very welcome too.
 
 ## Support the project
 
-HarissaCube is free and always will be. It is built in my spare time: every game fixed means hours of tests on a real console. If it gives you good moments with your GameCube and Wii games and you would like to help it go further, a donation lets me spend more time on it: more games working, better speed, new features.
+KixCube360 is a community fork maintained by Khalil Xmodz. The original emulator was created by Mohamed Aymen (kernel64); this fork preserves the original project credits and third-party notices while developing a distinct interface and future performance improvements.
 
 Any amount helps, and thank you.
 
 ### Other ways to help
 
 - Star the repository on GitHub: it helps other players find it.
-- Report a bug in the [issues](https://github.com/kernel64/HarissaCube/issues), with a save state if you can: it is the fastest way to get a game fixed.
-- Tell other Xbox 360 players about HarissaCube.
+- Report a bug in the [issues](https://github.com/khalilxmodz-stack/KixCubeBox360/issues), with a save state if you can: it is the fastest way to get a game fixed.
+- Tell other Xbox 360 players about KixCube360.
 
 ## Source code
 
@@ -185,7 +187,7 @@ How to build it: [BUILDING.md](BUILDING.md).
 
 ## Credits
 
-HarissaCube is made by Mohamed Aymen (kernel64). Dolphin was studied for reference and
+KixCube360 is maintained by Khalil Xmodz and is based on the original HarissaCube by Mohamed Aymen (kernel64). Dolphin was studied for reference and
 the GameCube and Wii hardware behaviour, much of it ported and rewritten
 (see [CREDITS.md](CREDITS.md)). The interface comes from Harissa64. Third-party components and
 their notices are listed in `THIRD_PARTY_NOTICES.txt`.
