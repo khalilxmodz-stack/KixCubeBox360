@@ -1,4 +1,4 @@
-// HarissaCube - GameCube and Wii emulator for the Xbox 360
+// KixCube360 - community fork of HarissaCube for the Xbox 360
 // Copyright (C) 2026 Mohamed Aymen
 // SPDX-License-Identifier: GPL-2.0-only
 #include "xb_ui.h"
@@ -268,8 +268,8 @@ static D3DCOLOR with_alpha(D3DCOLOR c, float a)
 void UiBackdrop(void)
 {
     shape(0, 0, UI_WIDTH, UI_HEIGHT, 0.0f, 1.0f, 0.0f, UI_COL_BG_TOP, UI_COL_BG_BOTTOM);
-    shape(860, -420, 760, 760, 380, 420, 0.0f, D3DCOLOR_ARGB(46, 234, 76, 58), D3DCOLOR_ARGB(46, 234, 76, 58));
-    shape(-380, 420, 720, 720, 360, 420, 0.0f, D3DCOLOR_ARGB(26, 70, 90, 200), D3DCOLOR_ARGB(26, 70, 90, 200));
+    shape(900, -420, 760, 760, 380, 420, 0.0f, D3DCOLOR_ARGB(48, 15, 174, 205), D3DCOLOR_ARGB(48, 15, 174, 205));
+    shape(-380, 430, 720, 720, 360, 420, 0.0f, D3DCOLOR_ARGB(32, 55, 94, 190), D3DCOLOR_ARGB(32, 55, 94, 190));
 }
 
 void UiDim(void) { UiRect(0, 0, UI_WIDTH, UI_HEIGHT, UI_COL_DIM); }
@@ -624,8 +624,8 @@ float UiLogo(float x, float y, float size)
 {
     float k = size / 128.0f, p[4], u0, v0, u1, v1;
     int i;
-    static const D3DCOLOR tops[3] = { D3DCOLOR_ARGB(255, 255, 98, 72), D3DCOLOR_ARGB(110, 255, 236, 228), D3DCOLOR_ARGB(255, 120, 206, 92) };
-    static const D3DCOLOR bottoms[3] = { D3DCOLOR_ARGB(255, 190, 30, 26), D3DCOLOR_ARGB(70, 255, 236, 228), D3DCOLOR_ARGB(255, 46, 142, 64) };
+    static const D3DCOLOR tops[3] = { D3DCOLOR_ARGB(255, 92, 238, 242), D3DCOLOR_ARGB(110, 220, 250, 255), D3DCOLOR_ARGB(255, 91, 174, 255) };
+    static const D3DCOLOR bottoms[3] = { D3DCOLOR_ARGB(255, 10, 133, 166), D3DCOLOR_ARGB(70, 220, 250, 255), D3DCOLOR_ARGB(255, 35, 91, 180) };
     p[2] = 0.0f;
     p[3] = 1.0f;
     for (i = -1; i < 3; i++)
@@ -658,7 +658,7 @@ float UiBrand(float x, float cy, float size)
 {
     float logo = size * 1.55f, tx = x + logo + size * 0.3f, w, bx, bw, bh = size * 0.62f;
     UiLogo(x, cy - logo * 0.52f, logo);
-    w = UiText(UI_BOLD, size, tx, cy, UI_COL_TEXT, "HarissaCube", UI_LEFT);
+    w = UiText(UI_BOLD, size, tx, cy, UI_COL_TEXT, "KixCube360", UI_LEFT);
     bx = tx + w + size * 0.3f;
     bw = UiTextWidth(UI_BOLD, size * 0.42f, "GC") + size * 0.5f;
     UiRoundRect(bx, cy - bh * 0.5f, bw, bh, bh * 0.32f, UI_COL_ACCENT_HI, UI_COL_ACCENT);
