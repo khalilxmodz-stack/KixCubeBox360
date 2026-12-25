@@ -835,6 +835,7 @@ static IDirect3DTexture9 *get_texture(XbGx *x, const CxGxTex *t, float *map)
             std::map<u64, TexEntry>::iterator inserted = x->textures.insert(std::make_pair(key, eNew)).first;
             x->lastTextureKey = key;
             x->lastTextureEntry = &inserted->second;
+            x->stats.textureCacheEntries = (u32)x->textures.size();
             return inserted->second.tex;
         }
     }
@@ -3295,6 +3296,7 @@ void xb_gx_present(XbGx *x, u32 xfbAddr, void (*overlay)(void *user), void *user
                 else
                     ++it;
             }
+            x->stats.textureCacheEntries = (u32)x->textures.size();
             if (x->lowMemPasses <= 8 || !(x->lowMemPasses & 63))
                 CX_INFO("[xgx] low memory (%u MB free): %u textures not drawn for %u presents dropped, %u kept", freeMb, dropped,
                         lowAge, (u32)x->textures.size());
@@ -3320,6 +3322,7 @@ void xb_gx_present(XbGx *x, u32 xfbAddr, void (*overlay)(void *user), void *user
             else
                 ++it;
         }
+        x->stats.textureCacheEntries = (u32)x->textures.size();
     }
     if (x->garbage.size() > 256 || x->garbageBytes > GARBAGE_BYTES || (x->garbage.size() && (x->garbageNow || !(x->frame & 63))))
     {
@@ -3652,10 +3655,11 @@ void xb_gx_free(XbGx *x)
 void xb_gx_stats(XbGx *x, XbGxStats *out, int reset)
 {
     *out = x->stats;
-    out->textureCacheEntries = (u32)x->textures.size();
     if (reset)
     {
+        u32 entries = x->stats.textureCacheEntries;
         memset(&x->stats, 0, sizeof(x->stats));
+        x->stats.textureCacheEntries = entries;
     }
 }
 
