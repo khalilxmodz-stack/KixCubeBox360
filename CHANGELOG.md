@@ -1,3 +1,12 @@
+## KixCube360 fork — initial identity update (2026-12-25)
+
+- Rebranded the on-screen product name and Xbox dashboard title to KixCube360.
+- Introduced a dark graphite / deep-navy interface palette with cyan highlights.
+- Recolored the existing logo layers and ambient backdrop to match the new theme.
+- Updated the About screen to credit Mohamed Aymen (kernel64) as the original author and Khalil Xmodz as fork maintainer.
+- Kept legacy settings and log file paths unchanged to preserve compatibility with existing installations.
+- No emulator-core behaviour has been changed in this branding pass; performance, graphics and audio work remains a separately testable task.
+
 # Changes
 
 ## 0.2.0 beta (2026-12-18)
