@@ -13,7 +13,7 @@
   <PropertyGroup Label="Globals">
     <ProjectGuid>{3B8E5C71-0D2A-4C69-A4F7-6E1B9D2C8A35}</ProjectGuid>
     <Keyword>Xbox360Proj</Keyword>
-    <ProjectName>harissacube</ProjectName>
+    <ProjectName>KixCube360</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'" Label="Configuration">
