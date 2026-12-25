@@ -1232,8 +1232,8 @@ static void DebugBuild(double gameFps, double speed, double vis, int cpuBusy, in
         u32 requests = d->textureHits + d->textureMisses;
         DBG_ROW("Texture cache", requests ? (double)d->textureHits * 100.0 / (double)requests : 0.0);
         _snprintf(v->value[n - 1], 47, "%u entries", d->textureEntries);
-        _snprintf(v->detail[n - 1], 111, "hit %u miss %u fast %u update %u evict %u upload %u",
-                  d->textureHits, d->textureMisses, d->textureFastHits, d->textureUpdates, d->textureEvictions, d->textureUploads);
+        _snprintf(v->detail[n - 1], 111, "hit %u miss %u fast %u refresh %u update %u evict %u",
+                  d->textureHits, d->textureMisses, d->textureFastHits, d->textureRefreshes, d->textureUpdates, d->textureEvictions);
     }
     DBG_ROW("Shaders", -1);
     _snprintf(v->value[n - 1], 47, "%u waiting", d->shadersWaiting);
