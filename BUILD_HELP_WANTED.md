@@ -36,6 +36,10 @@ Please include:
 - A volunteer can build their own clone locally and publish only the resulting KixCube360 binary/package and build log.
 - Please do not use random repacked SDK downloads. The build environment must be lawfully obtained.
 
+## Linux/macOS toolchain alternative (experimental)
+
+A volunteer may also investigate [OXDK](https://github.com/Horrible-Dev/OXDK), which can build Xbox 360 XEX2 targets with Clang on Linux/macOS without Visual Studio. It is **not** a replacement for Microsoft's XDK: it still requires the volunteer's own XDK files. KixCube360 currently has a Visual Studio solution, so an OXDK Makefile/build integration would need to be adapted and validated before it can replace the current build workflow. This path has not yet been tested with KixCube360.
+
 ## Why this needs a volunteer
 
 The repository's GitHub Actions workflow is prepared for a Windows self-hosted runner carrying the `XBOX360-XDK` label. GitHub can route a job to a physical or virtual self-hosted runner, but the runner must already have the proprietary toolchain installed. A standard GitHub-hosted Windows runner does not supply the legacy Xbox 360 XDK.
