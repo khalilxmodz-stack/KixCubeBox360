@@ -80,7 +80,9 @@ static void compile(XbShaderStore *ss, const Job *j)
                 fwrite(&j->key, 8, 1, ss->file);
                 fwrite(&n, 4, 1, ss->file);
                 fwrite(&e->code[0], 1, n, ss->file);
-                fflush(ss->file);
+                /* Shader bytecode is a rebuildable cache. Flush in batches to avoid
+                   stalling the renderer on a synchronous file flush for every shader. */
+                if ((ss->stats.compiled & 15u) == 0) fflush(ss->file);
             }
         }
     }
