@@ -5,7 +5,9 @@
 - Recolored the existing logo layers and ambient backdrop to match the new theme.
 - Updated the About screen to credit Mohamed Aymen (kernel64) as the original author and Khalil Xmodz as fork maintainer.
 - Kept legacy settings and log file paths unchanged to preserve compatibility with existing installations.
-- No emulator-core behaviour has been changed in this branding pass; performance, graphics and audio work remains a separately testable task.
+- Audio worker shutdown is now joined before returning to the dashboard; the queue-time meter counts each queued slot's actual sample length.
+- Shader bytecode cache writes are flushed in batches of 16 compiled shaders to reduce synchronous file-flush stalls during shader compilation.
+- No emulation instruction semantics or GameCube/Wii hardware behaviour were changed. The performance changes still require testing on a real RGH/JTAG console; no FPS gain is claimed.
 
 # Changes
 
