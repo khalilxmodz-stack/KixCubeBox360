@@ -1,4 +1,4 @@
-// HarissaCube - GameCube and Wii emulator for the Xbox 360
+// KixCube360 - community fork of HarissaCube for the Xbox 360
 // Copyright (C) 2026 Mohamed Aymen
 // SPDX-License-Identifier: GPL-2.0-only
 #include "xb_menu.h"
@@ -42,8 +42,8 @@ static float anim_step(UiAnim *a, float target, int restart)
 
 static void selection_bar_side(float x, float y, float w, float h, int right)
 {
-    UiRoundRect(x, y, w, h, 12, D3DCOLOR_ARGB(78, 106, 90, 205), D3DCOLOR_ARGB(54, 106, 90, 205));
-    UiRoundRing(x, y, w, h, 12, 1.0f, D3DCOLOR_ARGB(60, 150, 136, 250));
+    UiRoundRect(x, y, w, h, 12, D3DCOLOR_ARGB(78, 28, 196, 214), D3DCOLOR_ARGB(54, 28, 196, 214));
+    UiRoundRing(x, y, w, h, 12, 1.0f, D3DCOLOR_ARGB(60, 104, 232, 240));
     UiRoundRect(right ? x + w - 11 : x + 7, y + h * 0.25f, 4, h * 0.5f, 2, UI_COL_ACCENT_HI, UI_COL_ACCENT);
 }
 
@@ -878,8 +878,8 @@ static void draw_gc_pad(float ox, float oy, float s, int hiItem, int blink)
         r = PU(r);
         if (blink)
         {
-            UiShadow(x - 2, y - 2, w + 4, h + 4, r + 2, 16, D3DCOLOR_ARGB((int)(200 * on), 150, 136, 250));
-            UiRoundRect(x, y, w, h, r, D3DCOLOR_ARGB((int)(190 * on), 150, 136, 250), D3DCOLOR_ARGB((int)(190 * on), 106, 90, 205));
+            UiShadow(x - 2, y - 2, w + 4, h + 4, r + 2, 16, D3DCOLOR_ARGB((int)(200 * on), 104, 232, 240));
+            UiRoundRect(x, y, w, h, r, D3DCOLOR_ARGB((int)(190 * on), 104, 232, 240), D3DCOLOR_ARGB((int)(190 * on), 28, 196, 214));
         }
         UiRoundRing(x - pad, y - pad, w + pad * 2, h + pad * 2, r + pad, 2.5f, D3DCOLOR_ARGB(a, 170, 156, 255));
     }
@@ -982,9 +982,9 @@ static void draw_wii_remote(float ox, float oy, float s, int sideways, int hiIte
         r *= s;
         if (blink)
         {
-            UiShadow(bx - 2, by - 2, bw + 4, bh + 4, r + 2, 16, D3DCOLOR_ARGB((int)(200 * on), 150, 136, 250));
+            UiShadow(bx - 2, by - 2, bw + 4, bh + 4, r + 2, 16, D3DCOLOR_ARGB((int)(200 * on), 104, 232, 240));
             if (hiItem != CX_WII_SHAKE)
-                UiRoundRect(bx, by, bw, bh, r, D3DCOLOR_ARGB((int)(190 * on), 150, 136, 250), D3DCOLOR_ARGB((int)(190 * on), 106, 90, 205));
+                UiRoundRect(bx, by, bw, bh, r, D3DCOLOR_ARGB((int)(190 * on), 104, 232, 240), D3DCOLOR_ARGB((int)(190 * on), 28, 196, 214));
         }
         UiRoundRing(bx - pad, by - pad, bw + pad * 2, bh + pad * 2, r + pad, 2.5f, D3DCOLOR_ARGB(a, 170, 156, 255));
     }
@@ -1013,8 +1013,8 @@ static void draw_outline(float x, float y, float w, float h, float r, int blink,
     int a = (int)(255 * on);
     if (blink)
     {
-        UiShadow(x - 2, y - 2, w + 4, h + 4, r + 2, 16, D3DCOLOR_ARGB((int)(200 * on), 150, 136, 250));
-        if (fill) UiRoundRect(x, y, w, h, r, D3DCOLOR_ARGB((int)(190 * on), 150, 136, 250), D3DCOLOR_ARGB((int)(190 * on), 106, 90, 205));
+        UiShadow(x - 2, y - 2, w + 4, h + 4, r + 2, 16, D3DCOLOR_ARGB((int)(200 * on), 104, 232, 240));
+        if (fill) UiRoundRect(x, y, w, h, r, D3DCOLOR_ARGB((int)(190 * on), 104, 232, 240), D3DCOLOR_ARGB((int)(190 * on), 28, 196, 214));
     }
     UiRoundRing(x - pad, y - pad, w + pad * 2, h + pad * 2, r + pad, 2.5f, D3DCOLOR_ARGB(a, 170, 156, 255));
 }
@@ -1523,7 +1523,7 @@ int LanguageScreen(IDirect3DDevice9 *dev, int initial, int firstStart)
         lang_card_pos(sel, &cx, &cy);
         cx = anim_step(&ax, cx, 0);
         cy = anim_step(&ay, cy, 0);
-        UiShadow(cx - 4, cy - 4, LANG_CARD_W + 8, LANG_CARD_H + 8, 24, 26, D3DCOLOR_ARGB(150, 106, 90, 205));
+        UiShadow(cx - 4, cy - 4, LANG_CARD_W + 8, LANG_CARD_H + 8, 24, 26, D3DCOLOR_ARGB(150, 28, 196, 214));
         for (i = 0; i < LANG_COUNT; i++)
         {
             float x, y;
@@ -1545,7 +1545,7 @@ int LanguageScreen(IDirect3DDevice9 *dev, int initial, int firstStart)
         }
         {
             float on = 0.75f + 0.25f * sinf(now * 4.0f);
-            UiRoundRing(cx - 3, cy - 3, LANG_CARD_W + 6, LANG_CARD_H + 6, 23, 3.0f, D3DCOLOR_ARGB((int)(255 * on), 150, 136, 250));
+            UiRoundRing(cx - 3, cy - 3, LANG_CARD_W + 6, LANG_CARD_H + 6, 23, 3.0f, D3DCOLOR_ARGB((int)(255 * on), 104, 232, 240));
         }
         UiScreenFooter(TrIn(sel, firstStart ? T_FOOT_LANG_FIRST : T_FOOT_LANG));
         UiEnd();
@@ -1569,9 +1569,10 @@ void AboutDraw(void)
     UiText(UI_REGULAR, 16, x + w - 52, y + 88, UI_COL_TEXT3, "Built " __DATE__, UI_RIGHT);
     UiText(UI_REGULAR, 24, cx, y + 146, UI_COL_TEXT, "A Nintendo GameCube and Wii emulator for the Xbox 360", UI_LEFT);
     {
-        float a = UiText(UI_REGULAR, 20, cx, y + 184, UI_COL_TEXT2, "Created by ", UI_LEFT);
+        float a = UiText(UI_REGULAR, 20, cx, y + 184, UI_COL_TEXT2, "Original project by ", UI_LEFT);
         UiText(UI_BOLD, 20, cx + a, y + 184, UI_COL_TEXT, "Mohamed Aymen (kernel64)", UI_LEFT);
     }
+    UiText(UI_REGULAR, 17, cx, y + 214, UI_COL_ACCENT_HI, "KixCube360 fork maintained by Khalil Xmodz", UI_LEFT);
     UiRect(x + 32, y + 246, w - 64, 1, UI_COL_LINE);
 
     ty = y + 280;
