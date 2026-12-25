@@ -1,3 +1,12 @@
+## Xenos renderer telemetry and texture-cache fast path (2026-12-25)
+
+- Added per-interval texture-cache hits, misses, last-entry fast hits, refreshes, successful updates, evictions and live-entry counts.
+- Added an optional last-entry texture cache lookup, enabled by default and switchable with `texcachefast=0/1` for controlled A/B runs.
+- Extended FPS All with Xenos draw counts, Direct3D draw calls, texture-cache activity, draw-submit %, texture-bind % and Present wait %.
+- Extended Debug Mode with a texture-cache hit-rate row and added renderer cache/timing lines to the `[perf]` log.
+- Added a repeatable A/B benchmark guide in `XENOS_RENDERER_BENCHMARK.md`.
+- Timing labels distinguish CPU-side renderer submission and Present wait from precise GPU execution; no measured FPS improvement is claimed before testing on an RGH/JTAG console.
+
 ## KixCube360 fork — initial identity update (2026-12-25)
 
 - Rebranded the on-screen product name and Xbox dashboard title to KixCube360.
