@@ -24,6 +24,13 @@ The version shown by the program comes from the `VERSION` file.
 Rename `harissacube.xex` to `default.xex` and put it in the `KixCube360` folder on the console,
 with the `data` folder next to it (see the README for the folder layout).
 
+## GitHub Actions build
+
+The repository includes an automated XEX workflow. Because the Xbox 360 XDK is proprietary, it
+runs on a Windows self-hosted runner with Visual Studio 2010, the licensed XDK, `XEDK` set, and
+the custom runner label `XBOX360-XDK`. See [GITHUB_ACTIONS_BUILD.md](GITHUB_ACTIONS_BUILD.md)
+for runner setup, manual dispatch, artifact contents and troubleshooting.
+
 ## Interface texts
 
 The menu texts of every language are in `platform/xbox360/lang/*.txt`; the program uses the
