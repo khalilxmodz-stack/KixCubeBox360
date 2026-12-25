@@ -1,6 +1,6 @@
-# Building HarissaCube
+# Building KixCube360 (Xbox 360 RGH/JTAG)
 
-HarissaCube is built as an Xbox 360 executable (`.xex`).
+KixCube360 is built as an Xbox 360 executable (`.xex`).
 
 ## What you need
 
@@ -21,7 +21,7 @@ MSBuild.exe platform\xbox360\harissacube.sln /p:Configuration=Release "/p:Platfo
 
 The version shown by the program comes from the `VERSION` file.
 
-Rename `harissacube.xex` to `default.xex` and put it in the `HarissaCube` folder on the console,
+Rename `harissacube.xex` to `default.xex` and put it in the `KixCube360` folder on the console,
 with the `data` folder next to it (see the README for the folder layout).
 
 ## Interface texts
