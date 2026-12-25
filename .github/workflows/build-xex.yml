@@ -1,0 +1,167 @@
+name: Build KixCube360 XEX
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-xex.yml"
+      - "platform/xbox360/**"
+      - "core/**"
+      - "third_party/**"
+      - "data/**"
+      - "VERSION"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kixcube360-xex-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-xex:
+    # Xbox 360 XDK is proprietary and is not installed on GitHub-hosted runners.
+    # Register a Windows self-hosted runner with the XBOX360-XDK custom label.
+    runs-on: [self-hosted, windows, x64, XBOX360-XDK]
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Validate Visual Studio 2010 and Xbox 360 XDK
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          if ([string]::IsNullOrWhiteSpace($env:XEDK)) {
+            throw 'XEDK is not defined. Install the Xbox 360 XDK and set the XEDK environment variable on this runner.'
+          }
+
+          $xdkRoot = $env:XEDK.TrimEnd('\')
+          $spac = Join-Path $xdkRoot 'bin\win32\spac.exe'
+          if (-not (Test-Path $spac)) {
+            throw "Xbox 360 XDK tool not found: $spac"
+          }
+
+          $vsVars = $null
+          if (-not [string]::IsNullOrWhiteSpace($env:VS100COMNTOOLS)) {
+            $candidate = Join-Path $env:VS100COMNTOOLS 'vsvars32.bat'
+            if (Test-Path $candidate) { $vsVars = $candidate }
+          }
+
+          if (-not $vsVars) {
+            $candidates = @(
+              (Join-Path $env:ProgramFiles 'Microsoft Visual Studio 10.0\Common7\Tools\vsvars32.bat')
+            )
+            if (${env:ProgramFiles(x86)}) {
+              $candidates += (Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio 10.0\Common7\Tools\vsvars32.bat')
+            }
+            $vsVars = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+
+          if (-not $vsVars) {
+            throw 'Visual Studio 2010 was not found. Install VS2010 C++ and its Xbox 360 project integration.'
+          }
+
+          $msbuildCandidates = @(
+            (Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\MSBuild.exe')
+          )
+          $msbuild = $msbuildCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $msbuild) {
+            throw 'MSBuild 4.0 was not found. Install the Visual Studio 2010/.NET 4 build tools.'
+          }
+
+          $solution = Join-Path $env:GITHUB_WORKSPACE 'platform\xbox360\harissacube.sln'
+          if (-not (Test-Path $solution)) { throw "Solution not found: $solution" }
+
+          "XEDK=$xdkRoot"
+          "VS2010 environment=$vsVars"
+          "MSBuild=$msbuild"
+          "XDK SPA compiler=$spac"
+
+          "XEDK=$xdkRoot" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "KIX_MSBUILD=$msbuild" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "KIX_VSVARS=$vsVars" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build Release XEX
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $solution = Join-Path $env:GITHUB_WORKSPACE 'platform\xbox360\harissacube.sln'
+          $cmdFile = Join-Path $env:RUNNER_TEMP 'build-kixcube360-xex.cmd'
+
+          @"
+          @echo off
+          call "$env:KIX_VSVARS"
+          if errorlevel 1 exit /b %errorlevel%
+          "$env:KIX_MSBUILD" "$solution" /t:Rebuild /p:Configuration=Release "/p:Platform=Xbox 360" /m:1 /verbosity:minimal
+          exit /b %errorlevel%
+          "@ | Set-Content -Path $cmdFile -Encoding ASCII
+
+          & $env:ComSpec /d /c "`"$cmdFile`""
+          if ($LASTEXITCODE -ne 0) {
+            throw "Visual Studio 2010 / Xbox 360 XDK build failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Package XEX and runtime data
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $xboxProject = Join-Path $env:GITHUB_WORKSPACE 'platform\xbox360'
+          $xex = Get-ChildItem -Path $xboxProject -Filter '*.xex' -File -Recurse |
+            Where-Object { $_.FullName -notmatch '\\(obj|artifacts)\\' } |
+            Sort-Object LastWriteTimeUtc -Descending |
+            Select-Object -First 1
+
+          if (-not $xex) {
+            throw 'Build completed without producing an .xex file under platform/xbox360.'
+          }
+
+          $root = $env:GITHUB_WORKSPACE
+          $artifactRoot = Join-Path $root 'artifacts'
+          $packageDir = Join-Path $artifactRoot 'KixCube360'
+          if (Test-Path $artifactRoot) { Remove-Item $artifactRoot -Recurse -Force }
+          New-Item -ItemType Directory -Path $packageDir -Force | Out-Null
+
+          Copy-Item $xex.FullName (Join-Path $packageDir 'default.xex') -Force
+          Copy-Item (Join-Path $root 'data') (Join-Path $packageDir 'data') -Recurse -Force
+          Copy-Item (Join-Path $root 'README.md') $packageDir -Force
+          Copy-Item (Join-Path $root 'LICENSE') $packageDir -Force
+          Copy-Item (Join-Path $root 'THIRD_PARTY_NOTICES.txt') $packageDir -Force
+
+          $version = (Get-Content (Join-Path $root 'VERSION') -Raw).Trim()
+          $info = @(
+            "Product=KixCube360"
+            "Version=$version"
+            "Commit=$env:GITHUB_SHA"
+            "SourceXEX=$($xex.FullName)"
+            "Configuration=Release|Xbox 360"
+          )
+          $info | Set-Content -Path (Join-Path $packageDir 'BUILD_INFO.txt') -Encoding UTF8
+
+          $zip = Join-Path $artifactRoot "KixCube360-$version.zip"
+          Compress-Archive -Path (Join-Path $packageDir '*') -DestinationPath $zip -Force
+
+          "Built XEX: $($xex.FullName)"
+          "Output package: $zip"
+          "XEX size: $((Get-Item (Join-Path $packageDir 'default.xex')).Length) bytes"
+
+      - name: Upload XEX package
+        uses: actions/upload-artifact@v4
+        with:
+          name: KixCube360-XEX-${{ github.run_number }}
+          path: |
+            artifacts/KixCube360/default.xex
+            artifacts/KixCube360/data/**
+            artifacts/KixCube360/README.md
+            artifacts/KixCube360/LICENSE
+            artifacts/KixCube360/THIRD_PARTY_NOTICES.txt
+            artifacts/KixCube360/BUILD_INFO.txt
+            artifacts/KixCube360-*.zip
+          if-no-files-found: error
+          retention-days: 14
