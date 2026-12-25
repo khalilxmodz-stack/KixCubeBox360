@@ -7115,6 +7115,8 @@ int __cdecl main()
     g_gxNoCall = IniInt("game:\\harissacube.ini", "rtnocall", 0);
     g_gxDrawMode = IniInt("game:\\harissacube.ini", "rtdrawmode", 0);
     g_gxTexQuick = IniInt("game:\\harissacube.ini", "texquick", 64);
+    g_gxTexCacheFast = IniInt("game:\\harissacube.ini", "texcachefast", 1) != 0;
+    CX_INFO("[xgx] texture last-entry cache: %s (texcachefast=%d)", g_gxTexCacheFast ? "on" : "off", g_gxTexCacheFast);
     g_cxTexQuickFullForce = IniInt("game:\\harissacube.ini", "texfullkb", -1);
     g_cxTexQuickFmtForce = IniInt("game:\\harissacube.ini", "texfullfmt", -1);
     {
