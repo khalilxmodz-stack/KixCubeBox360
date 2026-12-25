@@ -194,6 +194,13 @@ Any amount helps, and thank you.
 - Report a bug in the [issues](https://github.com/khalilxmodz-stack/KixCubeBox360/issues), with a save state if you can: it is the fastest way to get a game fixed.
 - Tell other Xbox 360 players about KixCube360.
 
+## Help build KixCube360
+
+The maintainer currently works from an Android phone and is looking for a volunteer with an
+existing, legitimately licensed Xbox 360 XDK + Visual Studio 2010 setup to build the latest
+`main` branch. See [BUILD_HELP_WANTED.md](BUILD_HELP_WANTED.md) for the exact build request.
+No one should upload or redistribute XDK files.
+
 ## Build with GitHub Actions
 
 The automated XEX workflow requires a Windows self-hosted runner with Visual Studio 2010 and a
