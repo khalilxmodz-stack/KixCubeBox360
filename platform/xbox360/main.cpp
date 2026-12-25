@@ -7184,6 +7184,7 @@ int __cdecl main()
 
     ExitStep("leaving the games list");
     if (s_exitHangTest == 2) Sleep(INFINITE);
+    xb_audio_shutdown();
     CX_INFO("[main] leaving");
     LogStop();
     ExitStep("dashboard");
