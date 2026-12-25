@@ -194,6 +194,12 @@ Any amount helps, and thank you.
 - Report a bug in the [issues](https://github.com/khalilxmodz-stack/KixCubeBox360/issues), with a save state if you can: it is the fastest way to get a game fixed.
 - Tell other Xbox 360 players about KixCube360.
 
+## Build with GitHub Actions
+
+The automated XEX workflow requires a Windows self-hosted runner with Visual Studio 2010 and a
+licensed Xbox 360 XDK. See [GITHUB_ACTIONS_BUILD.md](GITHUB_ACTIONS_BUILD.md) for setup steps and
+how to download the `default.xex` build artifact.
+
 ## Source code
 
 The source code is in this repository, under the GNU GPL version 2 only (see `LICENSE`);
