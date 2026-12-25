@@ -34,6 +34,8 @@ static u64 s_framesSubmitted;
 static int s_playing;
 static float s_ratio, s_ratioApplied;
 static u64 s_periodFrames;
+static HANDLE s_athread, s_aevent;
+static volatile int s_aquit;
 int s_voiceLog;
 
 #define RING_SLOTS 128
@@ -162,6 +164,19 @@ static void destroy_voice(void)
 
 void xb_audio_shutdown(void)
 {
+    if (s_athread)
+    {
+        s_aquit = 1;
+        if (s_aevent) SetEvent(s_aevent);
+        WaitForSingleObject(s_athread, INFINITE);
+        CloseHandle(s_athread);
+        s_athread = NULL;
+    }
+    if (s_aevent)
+    {
+        CloseHandle(s_aevent);
+        s_aevent = NULL;
+    }
     if (s_xa)
     {
         EnterCriticalSection(&s_voiceLock);
@@ -337,7 +352,16 @@ int xb_audio_queued_ms(void)
     pending = pending_frames(&queued);
     LeaveCriticalSection(&s_voiceLock);
     if (!s_playing) return 0;
-    pending += (s_ringWr - s_ringRd) * (RING_BYTES / 4);
+    {
+        u32 rd = s_ringRd, count = (u32)(s_ringWr - rd), i;
+        if (count > RING_SLOTS) count = RING_SLOTS;
+        __lwsync();
+        for (i = 0; i < count; i++)
+        {
+            AudioSlot *sl = &s_ring[(rd + i) % RING_SLOTS];
+            pending += sl->len / 4;
+        }
+    }
     return (int)((u64)pending * 1000 / s_rate);
 }
 
@@ -383,8 +407,6 @@ void xb_audio_set_target_ms(int ms)
 
 int xb_audio_target_ms(void) { return s_targetMs; }
 
-static HANDLE s_athread, s_aevent;
-static volatile int s_aquit;
 static u32 s_ringDropped;
 
 static DWORD WINAPI audio_thread(LPVOID p)
@@ -423,8 +445,21 @@ void xb_audio_start_thread(int hw)
 {
     if (s_athread || !s_xa) return;
     s_aevent = CreateEvent(NULL, FALSE, FALSE, NULL);
+    if (!s_aevent)
+    {
+        CX_ERROR("[audio] worker event creation failed; using direct audio submission");
+        return;
+    }
+    s_aquit = 0;
+    s_ringRd = s_ringWr;
     s_athread = CreateThread(NULL, 64 * 1024, audio_thread, NULL, CREATE_SUSPENDED, NULL);
-    if (!s_athread) return;
+    if (!s_athread)
+    {
+        CloseHandle(s_aevent);
+        s_aevent = NULL;
+        CX_ERROR("[audio] worker thread creation failed; using direct audio submission");
+        return;
+    }
     XSetThreadProcessor(s_athread, hw);
     SetThreadPriority(s_athread, THREAD_PRIORITY_ABOVE_NORMAL);
     ResumeThread(s_athread);
