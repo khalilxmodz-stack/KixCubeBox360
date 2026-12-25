@@ -248,6 +248,7 @@ static void slow_check(u64 t0, const char *what, u32 a, u32 b)
 
 int g_gxCpuTransform;
 int g_gxTexQuick = 64;
+int g_gxTexCacheFast = 1;
 int g_gxNoPix;
 int g_gxZResolve = 1;
 int g_gxZBlendOld;
@@ -795,7 +796,7 @@ static IDirect3DTexture9 *get_texture(XbGx *x, const CxGxTex *t, float *map)
     {
         u64 key = tex_key(x, t);
         TexEntry *e = NULL;
-        if (x->lastTextureEntry && x->lastTextureKey == key)
+        if (g_gxTexCacheFast && x->lastTextureEntry && x->lastTextureKey == key)
         {
             e = x->lastTextureEntry;
             x->stats.textureCacheFastHits++;
