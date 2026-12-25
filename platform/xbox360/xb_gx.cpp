@@ -139,6 +139,8 @@ struct XbGx
     XbShaderStore *store;
     u32 skipped;
     std::map<u64, TexEntry> textures;
+    u64 lastTextureKey;
+    TexEntry *lastTextureEntry;
     std::vector<IDirect3DTexture9 *> garbage;
     std::vector<u32> decodeBuf;
     CopySlot copies[COPY_SLOTS];
@@ -708,6 +710,7 @@ static u64 tex_key(XbGx *x, const CxGxTex *t)
 static void tex_refresh(XbGx *x, TexEntry *e, const CxGxTex *t)
 {
     int changed, force = e->gen != g_cxTexWriteGen;
+    x->stats.textureCacheRefreshes++;
     u64 h = 0, q = 0;
     e->checked = x->frame;
     e->inval = t->inval;
@@ -736,6 +739,7 @@ static void tex_refresh(XbGx *x, TexEntry *e, const CxGxTex *t)
         {
             retire(x, e->tex);
             e->tex = n;
+            x->stats.textureCacheUpdates++;
         }
         e->hash = h ? h : cx_gx_tex_hash(t);
         e->quick = g_gxTexQuick ? (q ? q : cx_gx_tex_hash_quick(t, g_gxTexQuick)) : 0;
@@ -790,29 +794,47 @@ static IDirect3DTexture9 *get_texture(XbGx *x, const CxGxTex *t, float *map)
     map[2] = map[3] = 0.0f;
     {
         u64 key = tex_key(x, t);
-        std::map<u64, TexEntry>::iterator it = x->textures.find(key);
-        if (it != x->textures.end())
+        TexEntry *e = NULL;
+        if (x->lastTextureEntry && x->lastTextureKey == key)
         {
-            TexEntry *e = &it->second;
+            e = x->lastTextureEntry;
+            x->stats.textureCacheFastHits++;
+        }
+        else
+        {
+            std::map<u64, TexEntry>::iterator it = x->textures.find(key);
+            if (it != x->textures.end())
+            {
+                e = &it->second;
+                x->lastTextureKey = key;
+                x->lastTextureEntry = e;
+            }
+        }
+        if (e)
+        {
+            x->stats.textureCacheHits++;
             e->used = x->frame;
             if (e->checked != x->frame || e->inval != t->inval) tex_refresh(x, e, t);
             return e->tex;
         }
+        x->stats.textureCacheMisses++;
         {
-            TexEntry e;
+            TexEntry eNew;
             u64 tu = now();
-            e.tex = upload(x, t);
+            eNew.tex = upload(x, t);
             slow_check(tu, "texture upload", t->width, t->height);
-            if (!e.tex) return x->dummy;
-            e.hash = cx_gx_tex_hash(t);
-            e.quick = g_gxTexQuick ? cx_gx_tex_hash_quick(t, g_gxTexQuick) : 0;
-            e.checked = e.used = x->frame;
-            e.gen = g_cxTexWriteGen;
-            e.inval = t->inval;
-            e.src = *t;
-            e.tiled = 0;
-            x->textures[key] = e;
-            return e.tex;
+            if (!eNew.tex) return x->dummy;
+            eNew.hash = cx_gx_tex_hash(t);
+            eNew.quick = g_gxTexQuick ? cx_gx_tex_hash_quick(t, g_gxTexQuick) : 0;
+            eNew.checked = eNew.used = x->frame;
+            eNew.gen = g_cxTexWriteGen;
+            eNew.inval = t->inval;
+            eNew.src = *t;
+            eNew.tiled = 0;
+            std::map<u64, TexEntry>::iterator inserted = x->textures.insert(std::make_pair(key, eNew)).first;
+            x->lastTextureKey = key;
+            x->lastTextureEntry = &inserted->second;
+            return inserted->second.tex;
         }
     }
 }
@@ -3260,7 +3282,13 @@ void xb_gx_present(XbGx *x, u32 xfbAddr, void (*overlay)(void *user), void *user
                 if (x->frame - it->second.used > lowAge)
                 {
                     retire(x, it->second.tex);
+                    if (x->lastTextureEntry == &it->second)
+                    {
+                        x->lastTextureEntry = NULL;
+                        x->lastTextureKey = 0;
+                    }
                     x->textures.erase(it++);
+                    x->stats.textureCacheEvictions++;
                     dropped++;
                 }
                 else
@@ -3280,7 +3308,13 @@ void xb_gx_present(XbGx *x, u32 xfbAddr, void (*overlay)(void *user), void *user
             if (x->frame - it->second.used > 60)
             {
                 retire(x, it->second.tex);
+                if (x->lastTextureEntry == &it->second)
+                {
+                    x->lastTextureEntry = NULL;
+                    x->lastTextureKey = 0;
+                }
                 x->textures.erase(it++);
+                x->stats.textureCacheEvictions++;
             }
             else
                 ++it;
@@ -3396,6 +3430,8 @@ XbGx *xb_gx_create(CxSystem *sys, IDirect3DDevice9 *dev)
     x->holdXfb = 0;
     x->ramShow = 0;
     x->frame = 0;
+    x->lastTextureKey = 0;
+    x->lastTextureEntry = NULL;
     x->efbBound = 0;
     x->newFrame = 0;
     memset(x->copies, 0, sizeof(x->copies));
@@ -3615,6 +3651,7 @@ void xb_gx_free(XbGx *x)
 void xb_gx_stats(XbGx *x, XbGxStats *out, int reset)
 {
     *out = x->stats;
+    out->textureCacheEntries = (u32)x->textures.size();
     if (reset)
     {
         memset(&x->stats, 0, sizeof(x->stats));
