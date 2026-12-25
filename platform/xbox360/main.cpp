@@ -1,4 +1,4 @@
-// HarissaCube - GameCube and Wii emulator for the Xbox 360
+// KixCube360 - community fork of HarissaCube for the Xbox 360
 // Copyright (C) 2026 Mohamed Aymen
 // SPDX-License-Identifier: GPL-2.0-only
 #include <xtl.h>
@@ -220,7 +220,7 @@ static void LogSetMode(int mode)
             LeaveCriticalSection(&s_logFileLock);
         }
         cx_log_set_level(CX_LOG_INFO);
-        CX_INFO("[main] HarissaCube %s, log: %s (settings)", CX_VERSION_STRING, mode == 1 ? "errors and warnings only from here" : "full");
+        CX_INFO("[main] KixCube360 %s, log: %s (settings)", CX_VERSION_STRING, mode == 1 ? "errors and warnings only from here" : "full");
         if (mode == 1) cx_log_set_level(CX_LOG_WARN);
     }
     s_logMode = mode;
@@ -3667,7 +3667,7 @@ static DWORD WINAPI ExitWatchThread(LPVOID)
             size_t n;
             const u32 *sp = s_exitSp;
             int i, found = 0;
-            _snprintf(text, sizeof(text), "HarissaCube %s, %.6s: hung at \"%s\" for %u s; stack:", CX_VERSION_STRING,
+            _snprintf(text, sizeof(text), "KixCube360 %s, %.6s: hung at \"%s\" for %u s; stack:", CX_VERSION_STRING,
                       s_sys.gameId[0] ? s_sys.gameId : "-", step, (unsigned)(age / 1000));
             text[sizeof(text) - 1] = 0;
             n = strlen(text);
@@ -6265,8 +6265,8 @@ static void ListViewDraw(const std::vector<GameEntry> &games, int sel, int top, 
     UiPanel(LV_X, LV_Y, LV_W, listH, 20);
     {
         float bx = LV_X + 10, bw = LV_W - (n > rows ? 36 : 20), by = *selY + 1, bh = LV_ROW_H - 2;
-        UiRoundRect(bx, by, bw, bh, 12, D3DCOLOR_ARGB(78, 106, 90, 205), D3DCOLOR_ARGB(54, 106, 90, 205));
-        UiRoundRing(bx, by, bw, bh, 12, 1.0f, D3DCOLOR_ARGB(60, 150, 136, 250));
+        UiRoundRect(bx, by, bw, bh, 12, D3DCOLOR_ARGB(78, 28, 196, 214), D3DCOLOR_ARGB(54, 28, 196, 214));
+        UiRoundRing(bx, by, bw, bh, 12, 1.0f, D3DCOLOR_ARGB(60, 104, 232, 240));
         UiRoundRect(bx + 7, by + bh * 0.25f, 4, bh * 0.5f, 2, UI_COL_ACCENT_HI, UI_COL_ACCENT);
     }
     textR = LV_X + LV_W - (n > rows ? 40 : 26);
@@ -6808,7 +6808,7 @@ int __cdecl main()
     KeepSessionLog();
     LogStart();
     StartMark("log started");
-    CX_INFO("[main] HarissaCube %s (Xbox 360), %s-endian, %d-bit pointers", CX_VERSION_STRING, CX_HOST_BIG_ENDIAN ? "big" : "little",
+    CX_INFO("[main] KixCube360 %s (Xbox 360), %s-endian, %d-bit pointers", CX_VERSION_STRING, CX_HOST_BIG_ENDIAN ? "big" : "little",
             (int)(sizeof(void *) * 8));
     xenia = IniFlag("game:\\harissacube.ini", "xenia");
     if (xenia) cx_fenv_disable_host_flags();
