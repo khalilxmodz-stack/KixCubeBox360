@@ -18,6 +18,7 @@ The FPS All overlay reports the most recent telemetry interval:
 - **Fast** — cache hits served by the last-entry lookup without searching the `std::map`.
 - **Submit** — CPU-side time spent in the renderer's Direct3D draw submission path.
 - **Bind** — time in texture binding and sampler setup.
+- **Decode** — time spent decoding and uploading texture levels.
 - **Present** — time spent inside the Direct3D `Present` call; this is a wait/stall proxy, not a hardware GPU timestamp.
 
 The optional **Settings → Debug Mode** panel gives a more detailed view, including the texture-cache hit rate, live cache entries, refreshes, updates and evictions.
