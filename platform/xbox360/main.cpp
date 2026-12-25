@@ -1111,7 +1111,7 @@ static DWORD s_osdUntil, s_osdLife = 2000;
 static int s_showFps;
 static int s_debugPanel;
 static u64 s_busyQpc;
-static char s_fpsText[96];
+static char s_fpsText[256];
 static UiMenu s_menu;
 static WORD s_padHeldMask[4];
 static volatile int s_menuOpen;
@@ -1176,9 +1176,11 @@ struct DbgNumbers
     double render, pipes, vertices, backend;
     double present, swap, calls, copies;
     u32 draws, drawCalls;
+    u32 textureHits, textureMisses, textureFastHits, textureRefreshes, textureUpdates, textureEvictions, textureEntries, textureUploads;
+    double drawSubmit, textureBind, textureDecode;
     double parse, dsp;
     u32 shadersWaiting, drawsSkipped;
-    int haveRender, haveParse, haveDsp, haveJit;
+    int haveRender, haveParse, haveDsp, haveJit, haveXenos;
 };
 static DbgNumbers s_dbg;
 enum { DBG_ROWS = 9 };
@@ -1220,11 +1222,19 @@ static void DebugBuild(double gameFps, double speed, double vis, int cpuBusy, in
         else
             _snprintf(v->detail[n - 1], 111, "%uK draws/s  (parts: drawtiming=1)", d->draws / 1000);
         DBG_ROW("GPU Xenos / V-Sync", gpuWait);
-        _snprintf(v->detail[n - 1], 111, "Present %.0f%%  draw calls %.0f%% (%uK/s)  EFB copies %.0f%%", d->swap, d->calls,
+        _snprintf(v->detail[n - 1], 111, "Present wait %.0f%%  draw submit %.0f%% (%uK/s)  EFB copies %.0f%%", d->swap, d->calls,
                   d->drawCalls / 1000, d->copies);
     }
     if (d->haveParse) DBG_ROW("GPU parse (thread 5)", d->parse);
     if (d->haveDsp) DBG_ROW("DSP audio (thread 4)", d->dsp);
+    if (d->haveXenos)
+    {
+        u32 requests = d->textureHits + d->textureMisses;
+        DBG_ROW("Texture cache", requests ? (double)d->textureHits * 100.0 / (double)requests : 0.0);
+        _snprintf(v->value[n - 1], 47, "%u entries", d->textureEntries);
+        _snprintf(v->detail[n - 1], 111, "hit %u miss %u fast %u update %u evict %u upload %u",
+                  d->textureHits, d->textureMisses, d->textureFastHits, d->textureUpdates, d->textureEvictions, d->textureUploads);
+    }
     DBG_ROW("Shaders", -1);
     _snprintf(v->value[n - 1], 47, "%u waiting", d->shadersWaiting);
     if (d->drawsSkipped) _snprintf(v->detail[n - 1], 111, "%u draws skipped while compiling", d->drawsSkipped);
@@ -3825,6 +3835,8 @@ static int RunGame(IDirect3DDevice9 *dev, const char *path, const char *title, c
     s_wiiExt = cfg.wiiExt;
     s_stateSlot = cfg.stateSlot;
     s_fpsText[0] = 0;
+    memset(&s_dbg, 0, sizeof(s_dbg));
+    s_dbgCur = -1;
     s_osd[0] = 0;
     s_runNote = -1;
     s_gameDead = 0;
@@ -5577,12 +5589,35 @@ static int RunGame(IDirect3DDevice9 *dev, const char *path, const char *title, c
                         s_dbg.copies = (double)gs.tCopy / all;
                         s_dbg.draws = gs.draws;
                         s_dbg.drawCalls = gs.drawCalls;
+                        s_dbg.textureHits = gs.textureCacheHits;
+                        s_dbg.textureMisses = gs.textureCacheMisses;
+                        s_dbg.textureFastHits = gs.textureCacheFastHits;
+                        s_dbg.textureRefreshes = gs.textureCacheRefreshes;
+                        s_dbg.textureUpdates = gs.textureCacheUpdates;
+                        s_dbg.textureEvictions = gs.textureCacheEvictions;
+                        s_dbg.textureEntries = gs.textureCacheEntries;
+                        s_dbg.textureUploads = gs.textureUploads;
+                        s_dbg.drawSubmit = (double)gs.tCall / all;
+                        s_dbg.textureBind = (double)gs.tTexture / all;
+                        s_dbg.textureDecode = (double)gs.tDecode / all;
+                        s_dbg.haveXenos = 1;
                         CX_INFO("[perf] xgx: %u draws (%u calls, %u vertices), %u presents, %u XFB (%u filtered) + %u EFB copies (%u "
                                 "sampled, %u into textures, %u of the depth), %u textures uploaded, %u shaders (%u failed); draws %.1f%% (textures %.1f%%, "
                                 "decoding %.1f%%)",
                                 gs.draws, gs.drawCalls, gs.vertices, gs.presents, gs.xfbCopies, gs.xfbFiltered, gs.efbCopies, gs.efbCopyHits, gs.efbCopyParts, gs.efbCopyDepth,
                                 gs.textureUploads, gs.shaderCompiles, gs.shaderFails, (double)gs.tDraw / all,
                                 (double)gs.tTexture / all, (double)gs.tDecode / all);
+                        {
+                            u32 requests = gs.textureCacheHits + gs.textureCacheMisses;
+                            CX_INFO("[perf] xgx texture cache: %u hits, %u misses, %u fast hits, %.1f%% hit rate; %u refreshes, "
+                                    "%u updates, %u evictions, %u live entries",
+                                    gs.textureCacheHits, gs.textureCacheMisses, gs.textureCacheFastHits,
+                                    requests ? (double)gs.textureCacheHits * 100.0 / (double)requests : 0.0,
+                                    gs.textureCacheRefreshes, gs.textureCacheUpdates, gs.textureCacheEvictions, gs.textureCacheEntries);
+                            CX_INFO("[perf] xgx timing: texture bind %.1f%%, texture decode %.1f%%, draw submit %.1f%%, Present wait %.1f%% "
+                                    "(CPU-side timers; no per-draw GPU timestamp query)",
+                                    (double)gs.tTexture / all, (double)gs.tDecode / all, (double)gs.tCall / all, (double)gs.tSwap / all);
+                        }
                         if (gs.dlcStores || gs.dlcFullV || gs.dlcFullI || gs.dlcTooBig)
                             CX_INFO("[perf] xgx dl store: %u lists stored (%u KB of vertices, %u vertex bytes on average, %u indices), "
                                     "full %u (vertices) + %u (indices), %u too big, %u pauses",
@@ -5690,19 +5725,26 @@ static int RunGame(IDirect3DDevice9 *dev, const char *path, const char *title, c
         }
         if (s_showFps >= 2)
         {
-            char sp[48], res[48];
+            char sp[48], res[48], gxInfo[144];
             _snprintf(sp, sizeof(sp) - 1, Tr(T_SPEED_PCT), speed > 0 ? (int)(speed + 0.5) : 0);
             sp[sizeof(sp) - 1] = 0;
             res[0] = 0;
+            gxInfo[0] = 0;
             if (s_showFps >= 3)
             {
                 u32 vw, vh;
                 cx_vi_size(&s_sys, &vw, &vh);
                 _snprintf(res, sizeof(res) - 1, "\n%ux%u > 1280x720", vw, vh);
                 res[sizeof(res) - 1] = 0;
+                if (s_dbg.haveXenos)
+                    _snprintf(gxInfo, sizeof(gxInfo) - 1,
+                              "\nXenos %u draws / %u DC\nTex %u hit / %u miss (%u fast)\nSubmit %.0f%% Bind %.0f%% Present %.0f%%",
+                              s_dbg.draws, s_dbg.drawCalls, s_dbg.textureHits, s_dbg.textureMisses, s_dbg.textureFastHits,
+                              s_dbg.drawSubmit, s_dbg.textureBind, s_dbg.swap);
+                gxInfo[sizeof(gxInfo) - 1] = 0;
             }
-            _snprintf(s_fpsText, sizeof(s_fpsText), "%d FPS\n%s\nCPU %d%%\nRAM %d MB%s", gameFps > 0 ? (int)(gameFps + 0.5) : 0, sp,
-                      badgeCpu < 0 ? 0 : badgeCpu > 100 ? 100 : badgeCpu, badgeRamMb, res);
+            _snprintf(s_fpsText, sizeof(s_fpsText), "%d FPS\n%s\nCPU %d%%\nRAM %d MB%s%s", gameFps > 0 ? (int)(gameFps + 0.5) : 0, sp,
+                      badgeCpu < 0 ? 0 : badgeCpu > 100 ? 100 : badgeCpu, badgeRamMb, res, gxInfo);
         }
         else _snprintf(s_fpsText, sizeof(s_fpsText), "%d FPS", gameFps > 0 ? (int)(gameFps + 0.5) : 0);
         s_fpsText[sizeof(s_fpsText) - 1] = 0;
