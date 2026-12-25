@@ -141,6 +141,21 @@ When a newer release is out on GitHub, the game list says so. Download it from t
 | `cache\` | Compiled shaders and other data that make the next start faster |
 | `harissacube.log` | Log of the last session, when **Settings > Log** is on (attach it to bug reports) |
 
+## Performance overlay and Xenos diagnostics
+
+The existing **Settings → Show FPS** option offers Off, FPS Only, FPS + CPU and FPS All.
+FPS All now includes Xenos draw / Direct3D call counts, texture-cache hits and misses, fast-cache
+hits, plus CPU-side draw-submit, texture-bind and Present timing percentages. **Settings → Debug
+Mode** adds a detailed texture-cache row.
+
+The last-entry texture lookup optimization is on by default. For a same-console A/B test, set
+`texcachefast=0` or `texcachefast=1` in `game:\\harissacube.ini` and restart the emulator.
+Follow the repeatable procedure and timing definitions in
+[Xenos renderer telemetry and benchmark](XENOS_RENDERER_BENCHMARK.md).
+
+Present timing is a Direct3D Present wait/stall proxy, not a hardware GPU timestamp. Actual
+before/after FPS gains must be measured on the same Xbox 360 and game scene.
+
 ## Compatibility
 
 [COMPATIBILITY.md](COMPATIBILITY.md) lists the games tested so far and how they run.
